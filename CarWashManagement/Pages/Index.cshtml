@@ -1,0 +1,136 @@
+﻿@page
+@model IndexModel
+@using CarWashManagement.Models
+@{
+    ViewData["Title"] = "Home";
+
+    string GetStatusClass(string status) => status switch
+    {
+        "Pending" => "status-pill status-pending",
+        "In Progress" => "status-pill status-in-progress",
+        "Completed" => "status-pill status-completed",
+        "Cancelled" => "status-pill status-cancelled",
+        _ => "status-pill bg-secondary text-white"
+    };
+}
+
+<section class="hero-card p-4 p-md-5 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="badge text-bg-primary mb-2">Car Washing Management System</span>
+            <h1 class="display-6 fw-bold mb-2">Manage Wash Bookings, Vehicles &amp; Service Packages</h1>
+            <p class="text-secondary mb-4">
+                Track incoming vehicles, assign wash packages, update service progress, and keep customer wash records organized in one place.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-page="/CarWashes/Create" class="btn btn-primary px-4">+ Add New Wash Order</a>
+                <a asp-page="/CarWashes/Index" class="btn btn-outline-primary px-4">View All Wash Orders</a>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="bg-white rounded-3 border p-3 shadow-sm">
+                <h6 class="fw-semibold text-uppercase text-muted small mb-2">Standard Wash Packages</h6>
+                <ul class="list-unstyled mb-0 small">
+                    @foreach (var pkg in CarWashOptions.WashPackages)
+                    {
+                        <li class="d-flex justify-content-between py-1 border-bottom last-border-0">
+                            <span>@pkg.Key</span>
+                            <span class="fw-semibold text-primary">@pkg.Value.ToString("C")</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Total Orders</div>
+                <div class="fs-3 fw-bold text-dark mt-1">@Model.TotalOrders</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Pending / In Progress</div>
+                <div class="fs-3 fw-bold text-primary mt-1">@Model.ActiveOrders</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Completed Washes</div>
+                <div class="fs-3 fw-bold text-success mt-1">@Model.CompletedOrders</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Active Revenue</div>
+                <div class="fs-3 fw-bold text-dark mt-1">@Model.TotalRevenue.ToString("C")</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="content-card shadow-sm overflow-hidden">
+    <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+        <h5 class="mb-0 fw-semibold">Recent Wash Orders</h5>
+        <a asp-page="/CarWashes/Index" class="btn btn-sm btn-outline-secondary">Manage All &rarr;</a>
+    </div>
+
+    @if (Model.RecentOrders.Count == 0)
+    {
+        <div class="p-4 text-center text-muted">
+            No car wash orders recorded yet.
+            <a asp-page="/CarWashes/Create" class="fw-semibold">Create your first order</a>.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Customer</th>
+                        <th>Vehicle</th>
+                        <th>Package</th>
+                        <th>Wash Date</th>
+                        <th class="text-end">Price</th>
+                        <th>Status</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.RecentOrders)
+                    {
+                        <tr>
+                            <td class="ps-3">
+                                <div class="fw-semibold">@item.CustomerName</div>
+                                <div class="small text-muted">@item.PhoneNumber</div>
+                            </td>
+                            <td>
+                                <span class="plate-tag">@item.VehicleNumber</span>
+                                <div class="small text-muted mt-1">@item.VehicleType</div>
+                            </td>
+                            <td>@item.WashPackage</td>
+                            <td>@item.WashDate.ToString("MMM dd, yyyy")</td>
+                            <td class="text-end fw-semibold">@item.Price.ToString("C")</td>
+                            <td><span class="@GetStatusClass(item.Status)">@item.Status</span></td>
+                            <td class="text-end pe-3">
+                                <a asp-page="/CarWashes/Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">View</a>
+                                <a asp-page="/CarWashes/Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
